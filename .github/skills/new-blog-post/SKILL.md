@@ -73,7 +73,7 @@ Keep all three assets: `main.png` (1000x420 RGB), `main-art.png`, and `main-cove
 - Match the Markdown filename to the folder slug. New names are dash-cased. Relative image/code links must resolve inside the post folder.
 - Cover URLs use raw GitHub `main` paths. New covers are exactly 1000x420.
 - No placeholders or emdashes. Use the exact template author footer, including `{% user pwd9000 %}`, social links, and `Date: DD-MM-YYYY`.
-- Include primary sources for time-sensitive claims and practical testing, prerequisites, permissions, and troubleshooting for tutorials.
+- Research time-sensitive claims against primary sources and include practical testing, prerequisites, permissions, and troubleshooting in tutorials. Do not append a Sources section, references table, bibliography, or standalone source list to a blog post; add inline links only when they help the reader verify a specific claim.
 
 ```powershell
 python -m unittest discover -s scripts -p test_cover_ai.py
