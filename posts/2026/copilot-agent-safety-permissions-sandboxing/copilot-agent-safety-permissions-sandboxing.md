@@ -14,7 +14,7 @@ date: '2026-12-15T13:55:00Z'
 
 An agent that can run shell commands will eventually run one you did not expect. Perhaps the model misread the task. Perhaps a README, an issue or a dependency contains text written to steer it. The useful question is not whether Copilot can run a command. It is what happens next.
 
-GitHub has now shipped enough controls that the hard part is no longer finding one. It is keeping them apart. Local sandboxing is generally available, cloud sandboxes are generally available on paid plans, assisted permissions has been generally available since late October, and enterprise managed settings can make the sandbox mandatory. At the same time, Copilot can drive desktop applications and your browser as well as a terminal.
+Copilot can act through a terminal, desktop applications and a browser. Safety depends on understanding which controls govern each action: permission modes decide whether a request proceeds, sandboxes constrain processes, and managed settings establish the policies users cannot loosen.
 
 I find it easiest to keep three questions separate:
 
@@ -26,9 +26,9 @@ I find it easiest to keep three questions separate:
 
 > **Status checked 15 December 2026:** assisted permissions, local sandboxing and cloud sandboxes are generally available. Computer use, browser use and programmatic tool calling are in public preview. This article is based on GitHub's documentation, changelog and Copilot CLI release notes. I checked the CLI flags and setting names against the help output of Copilot CLI 1.0.118, but I have **not** run an end-to-end enforcement test, and nothing below is a measured result.
 
-## What changed
+## Current capabilities
 
-| Capability | Status on 15 December 2026 | Where |
+| Capability | Current status (15 December 2026) | Where |
 | --- | --- | --- |
 | Assisted permissions | Generally available (26 October 2026) | Copilot CLI, Copilot app, VS Code |
 | Local sandboxing | Generally available (7 October 2026) | Copilot CLI, Copilot app, VS Code sessions that use Agent Host |
@@ -37,12 +37,7 @@ I find it easiest to keep three questions separate:
 | Browser use | Public preview (17 November 2026) | Copilot CLI, the Copilot app, VS Code and JetBrains IDEs |
 | Programmatic tool calling | Public preview (10 December 2026) | Copilot CLI, the app, VS Code and the SDK |
 
-Two caveats on that table. First, GitHub's changelog describes local sandboxing as generally available on Windows, macOS and Linux, yet the VS Code documentation still labels Windows support **Experimental**. I would treat Windows as the least mature platform and test it first. Second, any older write-up that calls local sandboxing a public preview is out of date, because it went generally available on 7 October.
-
-Recent changes worth knowing about:
-
-- **4 December:** VS Code can retry a command inside the sandbox with updated permissions when it is blocked by file or folder restrictions, rather than running it outside. Password prompts for `sudo -A`, `ssh` and `git` can be answered in chat, and the answer goes to the requesting program, not to the model.
-- **Copilot CLI 1.0.122 to 1.0.127 (4 to 15 December):** organisations can permit allow-all mode only with mandatory sandbox enforcement, `--yolo` stays off when a required managed settings refresh fails before any policy loads, sandbox filesystem rules can be set per operating system, and several assisted-permissions fixes landed.
+One platform caveat: GitHub's changelog describes local sandboxing as generally available on Windows, macOS and Linux, while the VS Code documentation labels Windows support **Experimental**. Test Windows on the exact OS builds and client versions used by your team.
 
 ## Layer 1: permissions decide whether an action runs
 
@@ -81,7 +76,7 @@ The `COPILOT_ASSISTED_APPROVAL` environment variable does the same. I confirmed 
 
 ### It is a judgement, not a boundary
 
-GitHub's documentation says the review model can make mistakes and approve a dangerous action, and the CLI's own help text calls it "not a security boundary". The release notes show why that matters. Copilot CLI 1.0.125 fixed a case where approval to list files outside the allowed directories was treated as permission to delete them. A fix like that is reassuring, but it also tells you the judge's behaviour is still being tuned. Use assisted mode to reduce prompts, and use a sandbox and policy to limit damage.
+GitHub's documentation says the review model can make mistakes and approve a dangerous action, and the CLI's own help text calls it "not a security boundary". Use assisted mode to reduce prompts, and use a sandbox and policy to limit the impact of a mistaken approval.
 
 ## Layer 2: the local sandbox decides what a command can touch
 
@@ -134,7 +129,7 @@ The gap is in the CLI's own help text: the sandbox inherits your shell environme
 
 ### Bypass and its cost
 
-"Allow sandbox bypass" is on by default. An approved bypass runs one command outside the sandbox and skips credential masking and the proxy, so real secrets are exposed to that command. On Windows an approved retry can first "relax" file and process restrictions, labelled "sandbox relaxed", before a full "sandbox bypassed". In VS Code, the 4 December release lets you grant path access for a session, workspace or user and retry inside the sandbox, which removes a common reason to bypass.
+"Allow sandbox bypass" is on by default. An approved bypass runs one command outside the sandbox and skips credential masking and the proxy, so real secrets are exposed to that command. On Windows an approved retry can first "relax" file and process restrictions, labelled "sandbox relaxed", before a full "sandbox bypassed". In VS Code, a blocked command can be retried inside the sandbox with updated path permissions at session, workspace or user scope. Password prompts for `sudo -A`, `ssh` and `git` can be answered in chat, with the answer sent to the requesting program rather than the model.
 
 ### What it does not cover
 
@@ -184,13 +179,13 @@ The details that decide whether this works in practice:
 
 1. **`enabled` alone is not mandatory.** On an unsupported CLI host, a server-managed `enabled: true` can be declined unless `failIfUnavailable: true` also requires enforcement. Native MDM and file-based settings still enforce it, but sandboxed commands then fail rather than silently running unsandboxed.
 2. **`allowBypass: false` is strict.** It blocks per-command bypass and `/sandbox disable`. Expect friction with tooling that needs access outside the policy, and plan for it with `userPolicy.filesystem` rather than loosening the policy later.
-3. **Old clients are blocked.** The `sandbox` key needs Copilot CLI 1.0.93, VS Code 1.141.0 or the Copilot app 1.1.26 at minimum.
-4. **`forceRemoteSettingsRefresh` fails closed.** If the current policy cannot be confirmed, affected operations are restricted. In VS Code, Copilot features are blocked until the refresh succeeds, so users need a network connection at startup. For it to apply from a device's first startup, deliver it through MDM or file-based settings.
+3. **Minimum client versions are enforced.** The `sandbox` key needs Copilot CLI 1.0.93, VS Code 1.141.0 or the Copilot app 1.1.26 at minimum.
+4. **`forceRemoteSettingsRefresh` fails closed.** If the current policy cannot be confirmed, affected operations are restricted. In VS Code, Copilot features are blocked until the refresh succeeds. In Copilot CLI, `--yolo` remains disabled when a required refresh fails before policy is loaded. For the setting to apply from a device's first startup, deliver it through MDM or file-based settings.
 5. **`disableBypassPermissionsMode` does not disable assisted mode.** It blocks `--yolo`, `--allow-all` and `/permissions allow-all`, but not `/permissions assisted`. Use `permissions.disableAssistedPermissionsMode` if you want to block that too.
 6. **Host rules are not server-managed.** `allowedHosts` and `blockedHosts` can be set through user or device-managed settings, but not through server-managed `managed-settings.json`.
 7. **VS Code scope is narrower than it sounds.** Managed sandbox settings apply to Copilot sessions that use Agent Host's built-in sandbox, not every chat session or terminal.
 
-The CLI 1.0.122 release notes say organisations can now permit allow-all mode only when sandbox enforcement is mandatory. I could not find the setting that controls this in the managed settings reference on 15 December, so check the current reference before you rely on it.
+The Copilot CLI release notes describe an organisation policy that permits allow-all mode only when sandbox enforcement is mandatory. The managed settings reference checked for this article does not identify the key, so verify its current name and availability with your administrator before relying on it. Filesystem rules can also be specified per operating system, which helps keep one policy aligned with a mixed-platform fleet.
 
 ## Computer use, browser use and programmatic tool calling
 
@@ -205,17 +200,6 @@ These widen what Copilot can do, so they deserve their own decision.
 On Linux, computer use needs a graphical desktop session, does not work over SSH, turns on the desktop accessibility setting and leaves it on, and runs apps on XWayland under Wayland. GitHub's documentation advises preferring an API, MCP server, terminal command or dedicated browser tool whenever one can do the job.
 
 My reading, which is analysis rather than documented fact: the sandbox constrains processes the agent starts. It does not constrain what a desktop application or a signed-in browser session can do on your behalf. That makes the permission prompt and the managed off switches the main controls for these two capabilities.
-
-## Before vs after
-
-|  | Manual prompts only | Assisted permissions, sandbox and managed policy |
-| --- | --- | --- |
-| Prompt volume | High, which pushes people towards `--yolo` | Lower, because eligible requests are reviewed automatically |
-| Worst case for a bad command | Whatever your account can do | Bounded by the sandbox policy, unless a command is bypassed |
-| Credentials | Everything in your shell and Git config | Git and `gh` masked by default, other variables only if you mask them |
-| Fleet control | Each developer's choice | Enforced floor, with minimum client versions |
-| Autonomy | Low | Higher, because the boundary no longer relies on you reading every command |
-| Still on you | Every decision | Network egress, unmasked secrets, remote MCP, GUI and browser actions, review of the diff |
 
 ## Hands-on: a staged rollout in a disposable repository
 
@@ -286,7 +270,7 @@ Folder trust is a separate decision. Trusting a directory lets Copilot CLI load 
 - **SDK sessions may not apply user sandbox settings.** [github/copilot-cli#5615](https://github.com/github/copilot-cli/issues/5615) reports that `sandbox` in `~/.copilot/settings.json` is ignored in some SDK sessions. It is an unconfirmed community report, so verify enforcement in any embedded use.
 - **CLI and app settings are separate.** Changes apply to new sessions, and the app needs `/restart-session`.
 - **Permission modes do not apply to cloud sessions.** The assisted permissions documentation says tool permission controls are not available for cloud sessions, and local sandbox settings do not apply to cloud sandboxes or sessions on a remote host.
-- **Assisted mode adds a model call per review,** and automatic reviews can fail. From CLI 1.0.127 the reason is shown in the session timeline and in `-p` mode.
+- **Assisted mode adds a model call per review,** and automatic reviews can fail. Copilot CLI shows the reason for an automatic-review failure in the session timeline and in `-p` mode.
 
 ## Practical use cases
 
@@ -300,7 +284,7 @@ Folder trust is a separate decision. Trusting a directory lets Copilot CLI load 
 
 This section is opinion.
 
-I would treat assisted permissions as a convenience feature and the sandbox as the control. GitHub's own documentation draws the same line, and the release notes show why: a judge that is still being tuned should not be your only defence.
+I would treat assisted permissions as a convenience feature and the sandbox as the control. A model that judges requests should not be your only defence.
 
 The first thing I would fix on any team is environment credentials. The sandbox protects Git and `gh` well by default, and it does nothing for a cloud access key that happens to be exported in the shell. Mask what the agent genuinely needs and remove the rest.
 
@@ -312,38 +296,9 @@ Finally, run the canary tests on each operating system image you support. The Wi
 
 ## Conclusion
 
-Permissions, sandboxes and managed settings answer three different questions: should this run, what can it touch, and who can change the rules. Assisted permissions reduces interruptions by asking a model to judge requests. The local sandbox, now generally available, limits what commands can reach, though it leaves network access open by default and exposes unmasked environment variables. Managed settings make the floor enforceable, provided you pair `enabled` with `failIfUnavailable` and plan for unsupported hosts and old clients.
+Permissions, sandboxes and managed settings answer three different questions: should this run, what can it touch, and who can change the rules. Assisted permissions reduces interruptions by asking a model to judge requests. The generally available local sandbox limits what commands can reach, though it leaves network access open by default and exposes unmasked environment variables. Managed settings make the floor enforceable, provided you pair `enabled` with `failIfUnavailable` and account for unsupported hosts and the minimum client versions.
 
 Use them as layers around a tightly scoped task, keep the preview capabilities off until you have a reason to turn them on, and keep the final decision with an engineer for anything that touches production, credentials or other people.
-
-## Sources
-
-All sources were checked on 15 December 2026 unless a different date is shown.
-
-| Source | Type | Date | What it verifies |
-| --- | --- | --- | --- |
-| [Local sandboxing for GitHub Copilot now generally available](https://github.blog/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/) | GitHub Changelog | 7 October 2026 | General availability, supported surfaces, MXC, no additional cost |
-| [GitHub Copilot assisted permissions generally available](https://github.blog/changelog/2026-10-26-github-copilot-assisted-permissions-generally-available) | GitHub Changelog | 26 October 2026 | General availability and supported surfaces |
-| [Allowing safe commands to run without manual approval](https://docs.github.com/en/copilot/concepts/customizations/allowing-safe-commands) | GitHub documentation | Checked 15 December 2026 | Modes, review behaviour, cost, non-interactive option and precedence warnings |
-| [About cloud and local sandboxes for GitHub Copilot](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes) | GitHub documentation | Checked 15 December 2026 | Local sandbox mechanism, platform support and limitations |
-| [Using local sandboxing](https://docs.github.com/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing) | GitHub documentation | Checked 15 December 2026 | `/sandbox` commands, bypass prompts and managed overrides |
-| [Configuring local sandbox settings](https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings) | GitHub documentation | Checked 15 December 2026 | Credential masking, filesystem and network settings |
-| [About cloud sandboxes for GitHub Copilot](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-sandboxes) | GitHub documentation | Checked 15 December 2026 | Cloud sandbox model and how it differs from local sandboxing |
-| [Work from anywhere with a new, connected Copilot cloud experience](https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience) | GitHub Changelog | 28 October 2026 | Cloud sandbox general availability and the shared compute entitlement |
-| [Enterprise managed settings reference](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings) | GitHub documentation | Checked 15 December 2026 | `sandbox`, `permissions`, `features` and `forceRemoteSettingsRefresh` keys, client minimums and caveats |
-| [Enterprise managed settings enforcement updates](https://github.blog/changelog/2026-10-13-enterprise-managed-settings-enforcement-updates/) | GitHub Changelog | 13 October 2026 | Minimum client versions enforced for the `sandbox` key |
-| [Sandbox Copilot agent sessions](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | VS Code documentation | Checked 15 December 2026 | VS Code toggle, defaults, Windows labelled Experimental, Dev Container caveats |
-| [GitHub Copilot in VS Code, November 2026 releases](https://github.blog/changelog/2026-12-04-github-copilot-in-visual-studio-code-november-2026-releases/) | GitHub Changelog | 4 December 2026 | Sandbox retry with updated permissions and in-chat shell prompts |
-| [Copilot CLI release notes (v1.0.122-1 to v1.0.127)](https://github.com/github/copilot-cli/releases) | GitHub repository releases | 4 to 15 December 2026 | Sandbox-gated allow-all, per-OS filesystem rules, assisted-permission fixes |
-| [GitHub Copilot CLI documentation, risk mitigation](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli#risk-mitigation) | GitHub documentation | Checked 15 December 2026 | Guidance to sandbox automatic approval, folder trust |
-| [Computer use in GitHub Copilot](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use) | GitHub documentation | Checked 15 December 2026 | Preview status, platforms, permissions and risks |
-| [GitHub Copilot can now interact with desktop apps](https://github.blog/changelog/2026-10-01-github-copilot-can-now-interact-with-desktop-apps) | GitHub Changelog | 1 October 2026 | Computer use announcement |
-| [Let GitHub Copilot interact with your browser](https://github.blog/changelog/2026-11-17-let-github-copilot-interact-with-your-browser/) | GitHub Changelog | 17 November 2026 | Browser use preview, surfaces and enablement |
-| [Programmatic tool calling in GitHub Copilot](https://github.blog/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/) | GitHub Changelog | 10 December 2026 | Preview status and that permissions, hooks and sandbox still apply |
-| [Hooks for GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/hooks) | GitHub documentation | Checked 15 December 2026 | `preToolUse` approve and deny behaviour |
-| [microsoft/mxc](https://github.com/microsoft/mxc) | Microsoft repository | Checked 15 December 2026 | MXC containment backends and policy model |
-| Copilot CLI 1.0.118 help output (`--help`, `help sandbox`, `help environment`, `help config`) | Local tool output | 15 December 2026 | Flags, environment variables, setting names and the unmasked-environment note |
-| [github/copilot-cli issues #5755, #5580, #5588, #5593 and #5615](https://github.com/github/copilot-cli/issues) | Community issue reports | Open at 15 December 2026 | User-reported sandbox problems. Unconfirmed and not reproduced by me |
 
 ### _Author_
 
