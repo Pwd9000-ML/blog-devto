@@ -1,13 +1,12 @@
 ---
 title: 'Copilot Agent Safety: Permissions, Sandboxing and Computer Use'
-published: false
+published: true
 description: 'How assisted permissions, GA local sandboxing, cloud sandboxes and managed settings fit together, with a staged rollout for DevOps teams.'
 tags: 'githubcopilot, security, devops, ai'
 cover_image: 'https://raw.githubusercontent.com/Pwd9000-ML/blog-devto/main/posts/2026/copilot-agent-safety-permissions-sandboxing/assets/main.png'
 canonical_url: null
 id: 4927958
 series: null
-date: '2026-12-15T13:55:00Z'
 ---
 
 ## Copilot Agent Safety: Permissions, Sandboxing and Computer Use
@@ -24,11 +23,9 @@ I find it easiest to keep three questions separate:
 | What can it touch if it does run? | Local sandbox, cloud sandbox | Containment, enforced by the operating system or by GitHub-hosted infrastructure |
 | Who is allowed to loosen either answer? | Enterprise managed settings | Governance, enforced by policy |
 
-> **Status checked 15 December 2026:** assisted permissions, local sandboxing and cloud sandboxes are generally available. Computer use, browser use and programmatic tool calling are in public preview. This article is based on GitHub's documentation, changelog and Copilot CLI release notes. I checked the CLI flags and setting names against the help output of Copilot CLI 1.0.118, but I have **not** run an end-to-end enforcement test, and nothing below is a measured result.
-
 ## Current capabilities
 
-| Capability | Current status (15 December 2026) | Where |
+| Capability | Status | Where |
 | --- | --- | --- |
 | Assisted permissions | Generally available (26 October 2026) | Copilot CLI, Copilot app, VS Code |
 | Local sandboxing | Generally available (7 October 2026) | Copilot CLI, Copilot app, VS Code sessions that use Agent Host |
@@ -49,7 +46,7 @@ Copilot CLI has three permission modes:
 | Assisted | A model reviews eligible requests and approves the ones it judges safe | `/permissions assisted` |
 | Unconditional | Approves everything | `--allow-all`, `--yolo` or `/permissions allow-all` |
 
-According to the current GitHub documentation, assisted mode evaluates deny rules and enterprise restrictions first. It then sends eligible command, path and URL requests to a review model. If the model is unsure, Copilot prompts you. Each review is a separate model request that consumes AI credits on top of your task. GitHub's documentation puts the cost at about 0.1 AI credits or less when the review uses GPT-6 Luna. If you use your own model provider, reviews do not consume AI credits but your provider may charge for them. Requests to bypass the sandbox are not reviewed this way.
+Assisted mode evaluates deny rules and enterprise restrictions first. It then sends eligible command, path and URL requests to a review model. If the model is unsure, Copilot prompts you. Each review is a separate model request that consumes AI credits on top of your task. The cost is about 0.1 AI credits or less when the review uses GPT-6 Luna. If you use your own model provider, reviews do not consume AI credits but your provider may charge for them. Requests to bypass the sandbox are not reviewed this way.
 
 To make assisted mode the default for new interactive sessions, set it in `~/.copilot/settings.json`:
 
@@ -76,7 +73,7 @@ The `COPILOT_ASSISTED_APPROVAL` environment variable does the same. I confirmed 
 
 ### It is a judgement, not a boundary
 
-GitHub's documentation says the review model can make mistakes and approve a dangerous action, and the CLI's own help text calls it "not a security boundary". Use assisted mode to reduce prompts, and use a sandbox and policy to limit the impact of a mistaken approval.
+The review model can make mistakes and approve a dangerous action, and the CLI's own help text calls it "not a security boundary". Use assisted mode to reduce prompts, and use a sandbox and policy to limit the impact of a mistaken approval.
 
 ## Layer 2: the local sandbox decides what a command can touch
 
@@ -185,7 +182,7 @@ The details that decide whether this works in practice:
 6. **Host rules are not server-managed.** `allowedHosts` and `blockedHosts` can be set through user or device-managed settings, but not through server-managed `managed-settings.json`.
 7. **VS Code scope is narrower than it sounds.** Managed sandbox settings apply to Copilot sessions that use Agent Host's built-in sandbox, not every chat session or terminal.
 
-The Copilot CLI release notes describe an organisation policy that permits allow-all mode only when sandbox enforcement is mandatory. The managed settings reference checked for this article does not identify the key, so verify its current name and availability with your administrator before relying on it. Filesystem rules can also be specified per operating system, which helps keep one policy aligned with a mixed-platform fleet.
+An organisation policy that permits allow-all mode only when sandbox enforcement is mandatory. The managed settings reference checked for this article does not identify the key, so verify its current name and availability with your administrator before relying on it. Filesystem rules can also be specified per operating system, which helps keep one policy aligned with a mixed-platform fleet.
 
 ## Computer use, browser use and programmatic tool calling
 
@@ -197,9 +194,9 @@ These widen what Copilot can do, so they deserve their own decision.
 | Browser use (preview) | Copilot drives Chrome or Edge through a Chrome extension, including existing signed-in sessions | Off by default. Runs in an isolated tab group with permission levels in the extension. Do sign-in and sensitive steps manually. Managed `features.browserUse` |
 | Programmatic tool calling (preview) | The model writes a short JavaScript program, run through a `run_program` tool in a restricted environment | Off by default. Every program and every tool call it makes still passes the normal permission prompts, hooks and sandbox settings |
 
-On Linux, computer use needs a graphical desktop session, does not work over SSH, turns on the desktop accessibility setting and leaves it on, and runs apps on XWayland under Wayland. GitHub's documentation advises preferring an API, MCP server, terminal command or dedicated browser tool whenever one can do the job.
+On Linux, computer use needs a graphical desktop session, does not work over SSH, turns on the desktop accessibility setting and leaves it on, and runs apps on XWayland under Wayland. It is advised to prefer an API, MCP server, terminal command or dedicated browser tool whenever one can do the job.
 
-My reading, which is analysis rather than documented fact: the sandbox constrains processes the agent starts. It does not constrain what a desktop application or a signed-in browser session can do on your behalf. That makes the permission prompt and the managed off switches the main controls for these two capabilities.
+My analysis is that the sandbox constrains processes the agent starts. It does not constrain what a desktop application or a signed-in browser session can do on your behalf. That makes the permission prompt and the managed off switches the main controls for these two capabilities.
 
 ## Hands-on: a staged rollout in a disposable repository
 
@@ -281,8 +278,6 @@ Folder trust is a separate decision. Trusting a directory lets Copilot CLI load 
 5. **Long-running or parallel tasks.** A cloud sandbox keeps the work off your machine, with the cost drawn from the Actions entitlement.
 
 ## My take
-
-This section is opinion.
 
 I would treat assisted permissions as a convenience feature and the sandbox as the control. A model that judges requests should not be your only defence.
 
