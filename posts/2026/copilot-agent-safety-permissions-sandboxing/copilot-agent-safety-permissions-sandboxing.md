@@ -7,6 +7,7 @@ cover_image: 'https://raw.githubusercontent.com/Pwd9000-ML/blog-devto/main/posts
 canonical_url: null
 id: 4927958
 series: null
+date: '2026-12-15T14:25:07Z'
 ---
 
 ## Copilot Agent Safety: Permissions, Sandboxing and Computer Use
