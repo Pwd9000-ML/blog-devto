@@ -28,13 +28,13 @@ Below, you'll find a timeline of my community activities, speaking events, and c
 
 | Year         | Speaking | Content | Open Source | Events | Year Total |
 | ------------ | -------- | ------- | ----------- | ------ | ---------- |
-| 2026         | 2        | 23      | 1           | 3      | 29         |
+| 2026         | 2        | 24      | 1           | 3      | 30         |
 | 2025         | 9        | 9       | 1           | 4      | 23         |
 | 2024         | 5        | 10      | 3           | 3      | 21         |
 | 2023         | 6        | 10      | 8           | 3      | 27         |
 | 2022         | 15       | 38      | 9           | 1      | 63         |
 | 2021         | 1        | 22      | 2           | 0      | 25         |
-| Grand Totals | 38       | 112     | 24          | 14     | 188        |
+| Grand Totals | 38       | 113     | 24          | 14     | 189        |
 
 - **Speaking**: Conference talks, user groups, Meetups, bootcamps, summits (includes MVP Summit attendance & Sessionize recognition).
 - **Content**: Blogs, articles, videos, podcasts (all published content pieces).
@@ -67,6 +67,7 @@ If you like my content, feel free to bookmark this page as it gets updated frequ
 
 | Date | Activity | Type | Topic Area | Tags |
 | --- | --- | --- | --- | --- |
+| **15/12/2026** | [Copilot Agent Safety: Permissions, Sandboxing and Computer Use](https://dev.to/pwd9000/copilot-agent-safety-permissions-sandboxing-and-computer-use-34on) | Content | GitHub Copilot, Permissions, Sandboxing | GitHubCopilot, Security, DevOps, AI |
 | **01/12/2026** | [Festive Tech Calendar 2026](https://festivetechcalendar.com/) - scheduled feature: [From Project HydraFusion to GitHub Copilot Fusion](https://dev.to/pwd9000/project-hydrafusion-github-copilot-stops-picking-a-model-and-starts-building-a-workflow-4lh5) | Event | GitHub, Copilot, Model Orchestration | GitHubCopilot, AI, DevOps, LLM |
 | **20/11/2026** | [Microsoft Ignite 2026 Book of News: My Six Picks for DevOps Teams](https://dev.to/pwd9000/microsoft-ignite-2026-book-of-news-my-six-picks-for-devops-teams-4n83) | Content | Azure DevOps, GitHub Copilot, Azure SQL, SRE | MSIgnite, DevOps, Azure, GitHub |
 | **30/10/2026** | [GitHub Universe 2026: What DevOps Engineers Need to Know](https://dev.to/pwd9000/github-universe-2026-what-devops-engineers-need-to-know-1ap9) | Content | GitHub, Copilot, GitHub Actions, DevOps | GitHub, GitHubCopilot, DevOps, AI |
