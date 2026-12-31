@@ -1,0 +1,28 @@
+Azure DevOps Services | Global PAT migration | Before 27 January 2027
+
+Copy this section for each consumer. Never record token values.
+
+Token display name / secret reference:
+Token owner:
+Pipeline, task or integration:
+Workload owner:
+Next scheduled run:
+Target organisation, project and resource:
+Required operations:
+Replacement identity / connection:
+Cutover date and recovery plan:
+Test run link and expected result:
+
+[ ] Owner confirmed Active + All accessible organizations in Personal access tokens.
+[ ] Traced references in variable groups, service connections, secret stores and scripts.
+[ ] Scheduled a test before the deadline, including infrequent jobs.
+[ ] Granted only the permissions the replacement needs in the target organisation.
+[ ] Restricted the service connection to the intended pipeline, where applicable.
+[ ] Tested without the old secret on a clean agent or under the actual task account.
+[ ] Verified downstream operations (module downloads, package restores, reports).
+[ ] Recorded an owner, expiry and review date for any temporary scoped PAT.
+
+Once ALL consumers of this token have passed:
+[ ] Revoked the old global PAT and removed unused secret references.
+[ ] Re-ran affected jobs and compared results with the baseline.
+[ ] Confirmed the next scheduled run and assigned someone to check it.
