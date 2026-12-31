@@ -28,13 +28,13 @@ Below, you'll find a timeline of my community activities, speaking events, and c
 
 | Year         | Speaking | Content | Open Source | Events | Year Total |
 | ------------ | -------- | ------- | ----------- | ------ | ---------- |
-| 2026         | 2        | 24      | 1           | 3      | 30         |
+| 2026         | 2        | 25      | 1           | 3      | 31         |
 | 2025         | 9        | 9       | 1           | 4      | 23         |
 | 2024         | 5        | 10      | 3           | 3      | 21         |
 | 2023         | 6        | 10      | 8           | 3      | 27         |
 | 2022         | 15       | 38      | 9           | 1      | 63         |
 | 2021         | 1        | 22      | 2           | 0      | 25         |
-| Grand Totals | 38       | 113     | 24          | 14     | 189        |
+| Grand Totals | 38       | 114     | 24          | 14     | 190        |
 
 - **Speaking**: Conference talks, user groups, Meetups, bootcamps, summits (includes MVP Summit attendance & Sessionize recognition).
 - **Content**: Blogs, articles, videos, podcasts (all published content pieces).
@@ -67,6 +67,7 @@ If you like my content, feel free to bookmark this page as it gets updated frequ
 
 | Date | Activity | Type | Topic Area | Tags |
 | --- | --- | --- | --- | --- |
+| **31/12/2026** | [Azure DevOps Global PATs Are Retiring: Migrate Your Pipelines to Microsoft Entra Before They Break](https://dev.to/pwd9000/azure-devops-global-pats-are-retiring-migrate-your-pipelines-to-microsoft-entra-before-they-break-4g05) | Content | Azure DevOps, Microsoft Entra, Azure Pipelines, Security | AzureDevOps, DevOps, Azure, Security |
 | **15/12/2026** | [Copilot Agent Safety: Permissions, Sandboxing and Computer Use](https://dev.to/pwd9000/copilot-agent-safety-permissions-sandboxing-and-computer-use-34on) | Content | GitHub Copilot, Permissions, Sandboxing | GitHubCopilot, Security, DevOps, AI |
 | **01/12/2026** | [Festive Tech Calendar 2026](https://festivetechcalendar.com/) - scheduled feature: [From Project HydraFusion to GitHub Copilot Fusion](https://dev.to/pwd9000/project-hydrafusion-github-copilot-stops-picking-a-model-and-starts-building-a-workflow-4lh5) | Event | GitHub, Copilot, Model Orchestration | GitHubCopilot, AI, DevOps, LLM |
 | **20/11/2026** | [Microsoft Ignite 2026 Book of News: My Six Picks for DevOps Teams](https://dev.to/pwd9000/microsoft-ignite-2026-book-of-news-my-six-picks-for-devops-teams-4n83) | Content | Azure DevOps, GitHub Copilot, Azure SQL, SRE | MSIgnite, DevOps, Azure, GitHub |
