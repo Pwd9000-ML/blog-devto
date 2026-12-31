@@ -63,7 +63,7 @@ Use custom instructions when you want Copilot to behave consistently without rep
 - Instructions can also be shared at GitHub **organisation level**, so every repository in the org inherits a common baseline. (**Note:** Organisation-level instructions require a Copilot Business or Enterprise plan.)
 - Priority order when conflicts occur: personal (user-level) > repository > organisation.
 
-### Suitale Usage Examples
+### Suitable Usage Examples
 
 - You want all IaC suggestions to follow your team's naming and tagging conventions, e.g. every resource must include `environment` and `cost-centre` tags.
 - You want consistent code style across the repo, e.g. British English in comments, four-space indentation, or a preferred import order.
@@ -107,7 +107,7 @@ Prompt files are reusable slash commands for recurring tasks.
 - Support built-in variables such as `${selection}`, `${file}`, and `${input:variableName}` for dynamic context.
 - Can reference a custom agent via the `agent` field, inheriting that agent's tool set.
 
-### Suitale Usage Examples
+### Suitable Usage Examples
 
 - You want a quick `/security-review` command that scans the current file for common misconfigurations such as open ports or missing encryption.
 - You want `/generate-module` to scaffold a new IaC module with consistent structure, inputs, outputs, and documentation every time.
@@ -141,7 +141,7 @@ Custom Agents were previously known as custom chat modes.
 - Can run as **subagents** and can also be reused in **background agents** and **cloud agents**. (**Note:** The coding agent requires a Copilot Pro+, Business, or Enterprise plan.)
 - Can be shared at **GitHub organisation level**, so every repo in the org gets the same agent definitions. (**Note:** Organisation-level agent sharing requires a Copilot Business or Enterprise plan.)
 
-### Suitale Usage Examples
+### Suitable Usage Examples
 
 - You want a **Security Reviewer** agent that can only read code and run linters but never edit files, e.g. a pre-merge review step that flags risks without changing anything.
 - You want a **Planner** agent that outputs a structured implementation plan and then hands off to an **Implementation** agent, giving the team a review checkpoint before code is written.
@@ -174,7 +174,7 @@ Skills are where things get interesting for SRE and DevOps teams.
 - Loaded progressively: Copilot reads name and description first, loads full instructions only when relevant, and accesses bundled resources on demand.
 - **Portable**: Skills follow the open [Agent Skills standard](https://agentskills.io/). The same skill works across VS Code, GitHub Copilot CLI, and the GitHub Copilot coding agent.
 
-### Suitale Usage Examples
+### Suitable Usage Examples
 
 - You want a repeatable incident triage workflow that walks through impact assessment, timeline capture, and owner assignment using a bundled template.
 - You want a postmortem assistant that generates a structured report with root-cause analysis, action items, and SLA impact, pulling from scripts and examples in the skill folder.
@@ -212,7 +212,7 @@ MCP is often the missing piece when people expect Copilot to access live externa
   - **MCP Apps**: Interactive UI components such as forms and visualisations rendered directly in chat.
 - Organisations can centrally manage MCP server access via GitHub policies. (**Note:** Organisation-level MCP policy management requires a Copilot Business or Enterprise plan.)
 
-### Suitale Usage Examples
+### Suitable Usage Examples
 
 - You need live GitHub data inside chat, e.g. listing open issues, checking workflow run status, or creating a PR directly from a conversation.
 - You need live cloud metadata, e.g. pulling resource tags, SKU availability, or cost estimates from Azure, AWS, or GCP during an architecture review.
@@ -247,7 +247,7 @@ If instructions are advice, hooks are enforcement.
 - Hooks receive detailed JSON input about the agent's actions, enabling context-aware automation.
 - Work with both the **Copilot coding agent** on GitHub and **GitHub Copilot CLI**. (**Note:** The coding agent and CLI require a Copilot Pro+, Business, or Enterprise plan.)
 
-### Suitale Usage Examples
+### Suitable Usage Examples
 
 - You need a hard control, not a recommendation, e.g. blocking any file edit that adds a public IP to IaC without an approved exception.
 - You must block risky operations unless a condition passes, e.g. deny `bash` commands that target production databases or delete cloud resource groups.
