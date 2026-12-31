@@ -7,7 +7,7 @@ cover_image: 'https://raw.githubusercontent.com/Pwd9000-ML/blog-devto/main/posts
 canonical_url: null
 id: 5423378
 series: null
-date: '2026-12-31T10:16:10Z'
+date: '2026-12-31T10:57:00Z'
 ---
 
 Your Azure DevOps personal access token (PAT) expires in June 2027. You only use it to read one Git repository. Do you need to do anything before **27 January 2027**?
