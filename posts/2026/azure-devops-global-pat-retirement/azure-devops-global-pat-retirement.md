@@ -1,6 +1,6 @@
 ---
 title: 'Azure DevOps Global PATs Are Retiring: Migrate Your Pipelines to Microsoft Entra Before They Break'
-published: false
+published: true
 description: 'Find global PATs before 27 January 2027 and migrate an Azure Pipelines checkout and a scheduled PowerShell job to Microsoft Entra.'
 tags: 'azuredevops, devops, azure, security'
 cover_image: 'https://raw.githubusercontent.com/Pwd9000-ML/blog-devto/main/posts/2026/azure-devops-global-pat-retirement/assets/main.png'
